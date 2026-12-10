@@ -30,6 +30,9 @@ test('health and config describe the deployment honestly', async () => {
   await withServer(async (base) => {
     const health = await (await fetch(`${base}/healthz`)).json();
     assert.equal(health.ok, true);
+    const apiHealth = await fetch(`${base}/api/health`);
+    assert.equal(apiHealth.status, 200);
+    assert.equal((await apiHealth.json()).ok, true);
     const config = await (await fetch(`${base}/api/config`)).json();
     assert.equal(config.mode, 'demo');
     assert.equal(config.twilioConfigured, false);

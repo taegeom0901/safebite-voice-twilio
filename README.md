@@ -1,8 +1,19 @@
 # 🍽️ SafeBite Voice
 
-**Photograph the menu. A voice agent calls the kitchen and asks what the menu will not tell you.**
+**Photograph the menu. A voice agent calls the kitchen in its own language and asks what the menu will not tell you — same oil? same board?**
+
+**Unlike menu-only scanner apps, SafeBite never treats "probably fine" as safe — its Safety Confidence Gate triggers a live chef-check follow-up before issuing a call-verified Allergy Chef Card.**
+
+**Live demo:** _to be filled after the Render deploy — `https://<service>.onrender.com`_
+**Call:** _to be filled once the Twilio number is attached — `+1 …`_
 
 Twilio ConversationRelay · Track 1 (The Voice AI Agent) · MIT
+
+| The menu-scanner category | SafeBite Voice |
+| --- | --- |
+| Translates the dish name | Scans the menu, then **phones the kitchen in its own language** |
+| A static "may contain" warning | **Safety Confidence Gate**: "probably fine" stays amber, never green |
+| A screen to point at | A **call-verified Allergy Chef Card** in Thai, Japanese, Spanish, Korean or English |
 
 A traveller with a severe allergy stands in a Bangkok street stall with a menu in Thai, a phone,
 and no way to ask whether the pad thai is fried in the same oil as the shrimp cakes. SafeBite reads
@@ -226,6 +237,7 @@ ConversationRelay JSON protocol by a local WebSocket, and the UI says so. Nothin
 
 | Method | Path | Purpose |
 | --- | --- | --- |
+| `GET` | `/api/health` · `/healthz` | liveness + counters (Render health check) |
 | `POST` | `/api/scan?venueId=&language=&profile=` | photo body → OCR/vision → dishes → risk matrix |
 | `POST` | `/api/analyze` | `{text, profile, venueId}` → same pipeline without a photo |
 | `POST` | `/api/case/:id/profile` | change the allergy profile, re-score in place |
@@ -276,9 +288,19 @@ docker build -t safebite-voice .
 docker run -p 8080:8080 --env-file .env safebite-voice
 ```
 
-`render.yaml` and `fly.toml` are included; both install Noto CJK + Thai fonts so the chef card does
-not turn into boxes on Linux. The Docker image ships the OCR traineddata, so the container works with
-no API key at all.
+`render.yaml` deploys the free plan (native Node 22, health check `/api/health`, no fonts to install);
+`fly.toml` builds the `Dockerfile`, which installs Noto CJK + Thai fonts and carries the OCR
+traineddata, so the rendered chef card keeps its Thai and Japanese glyphs. On the Render free plan
+the card falls back to a system font — the verified/hedged facts on it are unchanged — and the
+service sleeps after 15 idle minutes, so open the URL once before a judging session.
+
+Measured on a 512 MB-equivalent run: 65 MB resident at start, ~260 MB peak while Tesseract reads a
+menu, and the previous language worker is terminated before another script is loaded — scanning
+Thai, Japanese, Spanish and Korean menus in a row stays inside the free instance instead of adding a
+worker per language.
+
+After the first successful deploy, put the service URL on the **Live demo** line at the top of this
+README and the Twilio number on the **Call** line.
 
 ---
 

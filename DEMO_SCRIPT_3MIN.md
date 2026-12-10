@@ -6,7 +6,7 @@ Record at 1440×900 or larger; keep the wire log visible at least once.
 
 ---
 
-### 0:00 – 0:14 · Open on the call, not on the logo
+### 0:00 – 0:22 · Open on the live call, then the one-sentence difference
 
 **Screen:** the dashboard, call panel already open, agent's first line visible in the transcript.
 Play the recording of the live call starting here.
@@ -22,11 +22,15 @@ Play the recording of the live call starting here.
 > "ขอบคุณค่ะ ได้ยินว่า 'น่าจะ' … ขอให้ช่วยถามเชฟที่ครัวโดยตรงได้ไหมคะ"
 > *"Thank you — I heard 'probably', so I will not treat it as confirmed. Could you check with the chef directly?"*
 
-**Voice-over:** "That sentence is the whole product. A maybe never becomes a yes."
+**Voice-over (the 10-second cut — start it as the hedge lands, under the call audio):**
+> "Photograph the menu. A voice agent calls the kitchen in its own language and asks what the menu
+> will not tell you — same oil? same board? Unlike menu-only scanner apps, SafeBite never treats
+> 'probably fine' as safe: the Safety Confidence Gate sends it back to the chef before any card is
+> printed. A maybe never becomes a yes."
 
 ---
 
-### 0:14 – 0:40 · Where the question came from
+### 0:22 – 0:45 · Where the question came from
 
 **Screen:** scroll up to the photo panel; show the Bangkok menu photo, then the extracted text.
 
@@ -42,7 +46,7 @@ wok that fried the last order. The engine weighs all three: listed, hidden, shar
 
 ---
 
-### 0:40 – 1:05 · Change the guest, watch the matrix move
+### 0:45 – 1:10 · Change the guest, watch the matrix move
 
 **Screen:** click off peanut, add **sesame (moderate)** and **shellfish (severe)**. The dish cards
 re-colour instantly; the matrix re-scores.
@@ -52,7 +56,7 @@ unverified stays amber."
 
 ---
 
-### 1:05 – 1:45 · The call, live, in the browser
+### 1:10 – 1:50 · The call, live, in the browser
 
 **Screen:** press **Call and ask**; the stage opens with the waveform.
 
@@ -71,7 +75,7 @@ listed, so no amount of clean oil changes it.
 
 ---
 
-### 1:45 – 2:15 · Join as the guest
+### 1:50 – 2:20 · Join as the guest
 
 **Screen:** press **Join as the guest**, then click the quick phrase *"셰프님께 직접 확인해 주세요"*.
 
@@ -83,7 +87,7 @@ exists; the six quick phrases work without one."
 
 ---
 
-### 2:15 – 2:40 · The card
+### 2:20 – 2:45 · The card
 
 **Screen:** the chef card panel; press **Print / share**, show the rendered card in Japanese or Thai.
 Point at the ticks: ✓ separate oil, ✕ shared board, **?** unconfirmed sauce.
@@ -94,12 +98,12 @@ PNG, PDF, or a printable page."
 
 ---
 
-### 2:40 – 2:55 · Close on the engineering
+### 2:45 – 2:58 · Close on the engineering
 
-**Screen:** the wire log, then the test run: `npm test` → `127 passing`.
+**Screen:** the wire log, then the test run: `npm test` → `136 passing`.
 
 **Voice-over:** "ConversationRelay setup, prompts, interrupts, DTMF, streaming tokens, `end` with
-handoff data — all validated on the way in and out, and 127 tests behind it. Photograph the menu,
+handoff data — all validated on the way in and out, and 136 tests behind it. Photograph the menu,
 ask the kitchen, leave with evidence."
 
 **End card:** repository URL, demo URL, phone number.

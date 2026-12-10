@@ -102,9 +102,11 @@ export function createApp(config = loadConfig()) {
     next();
   });
 
-  app.get('/healthz', (_req, res) => {
+  const health = (_req, res) => {
     res.json({ ok: true, uptime: process.uptime(), ...store.stats() });
-  });
+  };
+  app.get('/healthz', health);
+  app.get('/api/health', health);
 
   app.get('/api/config', (_req, res) => {
     res.json({

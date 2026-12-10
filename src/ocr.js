@@ -19,7 +19,8 @@ export const OCR_LANG_DIR = path.join(ROOT, 'assets', 'ocr');
 /** Which traineddata files the app ships with. */
 export const SHIPPED_LANGUAGES = ['eng', 'jpn', 'kor', 'tha'];
 
-const workers = new Map(); // one tesseract worker per language set
+const workers = new Map(); // at most one tesseract worker is kept (see recognize)
+let scanQueue = Promise.resolve(); // OCR calls run one at a time
 let tesseractModule = null;
 
 async function loadTesseract() {
@@ -54,9 +55,17 @@ export async function prepareImage(buffer, { maxWidth = 1600 } = {}) {
     .toBuffer();
 }
 
-async function recognize(buffer, langs, { langPath = OCR_LANG_DIR, psm = '6' } = {}) {
+async function recognizeOnce(buffer, langs, { langPath = OCR_LANG_DIR, psm = '6' } = {}) {
   const { createWorker } = await loadTesseract();
   if (!workers.has(langs)) {
+    // Every worker carries its own copy of the language data (~200 MB with the
+    // four scripts). A Render free instance has 512 MB, so the previous worker
+    // is terminated before another one starts: scanning a Thai, then a Japanese,
+    // then a Spanish menu must not add a worker each time.
+    for (const [key, pending] of [...workers]) {
+      workers.delete(key);
+      pending.then((worker) => worker.terminate()).catch(() => {});
+    }
     const created = createWorker(langs, 1, {
       langPath,
       gzip: false,
@@ -76,6 +85,13 @@ async function recognize(buffer, langs, { langPath = OCR_LANG_DIR, psm = '6' } =
   }
   const { data } = await worker.recognize(buffer);
   return { text: data.text || '', confidence: data.confidence ?? 0 };
+}
+
+async function recognize(buffer, langs, opts) {
+  // Serialise scans: the single cached worker is only safe to evict between calls.
+  const result = scanQueue.then(() => recognizeOnce(buffer, langs, opts));
+  scanQueue = result.then(() => {}, () => {});
+  return result;
 }
 
 /**

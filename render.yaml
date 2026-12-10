@@ -1,13 +1,16 @@
-# Render blueprint. Push the repo, create a Blueprint, paste the secrets.
+# Render blueprint (free tier). Push the repo, create a Blueprint, paste the secrets.
+# Free plan notes: 512 MB RAM, the service sleeps after 15 minutes idle and the
+# first request afterwards takes ~30 s to wake. The health check below is what
+# Render polls to decide the deploy succeeded.
 services:
   - type: web
     name: safebite-voice
     runtime: node
-    plan: starter
+    plan: free
     region: singapore
     buildCommand: npm ci --omit=dev
     startCommand: node server.js
-    healthCheckPath: /healthz
+    healthCheckPath: /api/health
     autoDeploy: true
     envVars:
       - key: NODE_VERSION
@@ -25,5 +28,7 @@ services:
       - key: OPENAI_API_KEY
         sync: false
       # Render's native Node image has no CJK fonts, so the chef card is rendered
-      # from the Dockerfile instead when the card matters. healthCheck keeps the
-      # service honest either way.
+      # as text with the fallback font there. Deploy the Dockerfile (fly.toml or
+      # any container host) when the rendered card must carry Thai/Japanese glyphs.
+      # Everything else — menu OCR, the call protocol, the card data — works on
+      # the free plan without extra packages.
