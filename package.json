@@ -1,0 +1,25 @@
+{
+  "name": "safebite-voice",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SafeBite Voice \u2014 photograph a menu in any language, score every dish for your allergies, and let a Twilio ConversationRelay voice agent call the restaurant in its own language to confirm cross-contamination.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test test/*.test.js",
+    "samples": "node scripts/make-sample-menus.mjs",
+    "simulate": "node scripts/simulate-call.mjs",
+    "test:ui": "node scripts/ui-check.mjs"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "sharp": "^0.33.5",
+    "tesseract.js": "^6.0.0",
+    "ws": "^8.18.0"
+  }
+}

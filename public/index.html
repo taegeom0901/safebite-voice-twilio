@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SafeBite Voice — photograph the menu, call the kitchen</title>
+<meta name="description" content="Photograph any menu in any language. SafeBite scores every dish against your allergies, then a Twilio ConversationRelay voice agent calls the restaurant in its own language and asks the three questions that matter." />
+<link rel="icon" href="favicon.svg" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<a class="skip" href="#analysis">Skip to the analysis</a>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="26" height="26"><path d="M16 3c5 3 8 7 8 12 0 6-3.6 11-8 14-4.4-3-8-8-8-14 0-5 3-9 8-12Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 15.5l3.2 3.2L21 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
+    <span>
+      <strong>SafeBite Voice</strong>
+      <small>allergy-safe travel, verified by phone</small>
+    </span>
+  </div>
+  <div class="statuses" id="statuses" aria-live="polite"></div>
+  <nav class="topnav">
+    <a href="#how" class="ghost">How it works</a>
+    <a href="#call" class="cta-small">Call the kitchen</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Twilio Voice AI — Track 1 · The Voice AI Agent</p>
+      <h1>Photograph the menu.<br />Let a voice agent ask the kitchen the questions you can’t.</h1>
+      <p class="lede">
+        Point your phone at a menu in Tokyo, Barcelona or Bangkok. SafeBite reads the dishes, marks
+        every one against your allergies — including the ingredients nobody prints — then dials the
+        restaurant and asks, in the language of the person cooking, about the shared oil, the cutting
+        board and the sauce base. The answer changes the colour of the dish while you are still on the call.
+      </p>
+      <div class="hero-stats">
+        <div><strong id="stat-venue">4</strong><span>real menus, 4 languages</span></div>
+        <div><strong>3</strong><span>questions per call</span></div>
+        <div><strong id="stat-matrix">0</strong><span>dish × allergen verdicts</span></div>
+        <div><strong>0</strong><span>API keys needed to try it</span></div>
+      </div>
+    </div>
+    <div class="hero-card">
+      <div class="hero-card-head">
+        <span class="dot live"></span> Live ring
+        <span class="muted" id="hero-mode">demo mode</span>
+      </div>
+      <p class="hero-quote" id="hero-quote">「揚げ油は、ピーナッツやエビと同じ油を使っていますか。」</p>
+      <p class="hero-translation">“Do you fry peanuts or shrimp in the same oil?”</p>
+      <div class="hero-tags">
+        <span class="tag danger">Pad Thai · peanut</span>
+        <span class="tag amber">tempura fryer · wheat</span>
+        <span class="tag safe">edamame · clear</span>
+      </div>
+      <a href="#call" class="cta">Start the phone call</a>
+    </div>
+  </section>
+
+  <section class="capture" id="capture">
+    <div class="capture-head">
+      <h2>1 · Scan the menu</h2>
+      <div class="tabs" role="tablist">
+        <button role="tab" class="tab active" data-tab="photo" aria-selected="true">Camera &amp; photo</button>
+        <button role="tab" class="tab" data-tab="text" aria-selected="false">Paste text</button>
+      </div>
+    </div>
+
+    <div class="capture-body" data-panel="photo">
+      <label class="dropzone" id="dropzone" for="file-input">
+        <input id="file-input" type="file" accept="image/*" capture="environment" hidden />
+        <div class="dz-illustration" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="54" height="54"><rect x="8" y="14" width="48" height="36" rx="6" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="32" cy="32" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M22 14l3-5h14l3 5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>
+        </div>
+        <strong>Take a photo of the menu</strong>
+        <span>or drop an image here · JPG, PNG, HEIC · up to 12 MB</span>
+        <span class="dz-hint">Your photo is read on this server. With no API key it is read by local OCR; with one, by a vision model.</span>
+      </label>
+      <div class="samples">
+        <p class="label">Or start from a real menu we photographed</p>
+        <div class="sample-grid" id="sample-grid"><!-- filled by app.js --></div>
+      </div>
+    </div>
+
+    <div class="capture-body hidden" data-panel="text">
+      <textarea id="menu-text" rows="9" placeholder="Paste a menu — any language, one dish per line:
+Pad Thai 70
+Som tam 50
+Green curry 80"></textarea>
+      <div class="row">
+        <button class="btn primary" id="analyze-text">Analyse this menu</button>
+        <span class="muted">Works with the same engine as a photo; no image needed.</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="scan-strip" id="scan-strip" hidden>
+    <div class="scan-thumb"><img id="scan-preview" alt="Menu being scanned" /><span class="scanline"></span></div>
+    <div class="scan-meta">
+      <strong id="scan-stage">Reading the photo…</strong>
+      <div class="progress"><span id="scan-progress"></span></div>
+      <span class="muted" id="scan-detail">preparing image · OCR pass</span>
+    </div>
+  </div>
+
+  <section class="workspace" id="analysis" aria-live="polite">
+    <div class="col-main">
+      <div class="panel" id="menu-panel">
+        <div class="panel-head">
+          <h2>2 · What the menu actually says</h2>
+          <span class="pill" id="scan-source">waiting for a scan</span>
+        </div>
+        <div class="menu-grid">
+          <figure class="menu-photo">
+            <img id="menu-photo" alt="Scanned menu" />
+            <figcaption id="menu-caption">—</figcaption>
+          </figure>
+          <div class="menu-textbox">
+            <div class="menu-textbox-head">
+              <span class="label">Text lifted from the photo</span>
+              <span class="muted" id="ocr-stats"></span>
+            </div>
+            <pre id="ocr-text" class="ocr-text">No menu yet.</pre>
+            <div class="detected" id="detected-langs"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>3 · Your allergy profile</h2>
+          <span class="muted">tap to add or remove — the whole matrix re-scores live</span>
+        </div>
+        <div class="chips" id="allergen-chips"></div>
+        <div class="row tight">
+          <label class="field">
+            <span>Severity for the newest allergen</span>
+            <select id="severity-select">
+              <option value="anaphylaxis">Anaphylaxis — carries an auto-injector</option>
+              <option value="severe">Severe — medical attention</option>
+              <option value="moderate">Moderate — hives, swelling</option>
+              <option value="intolerance">Intolerance — discomfort only</option>
+            </select>
+          </label>
+          <p class="note">A verdict is a claim about a body: anything unverified stays amber, never green.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>4 · Every dish, scored</h2>
+          <div class="legend">
+            <span class="key safe">Safe</span>
+            <span class="key amber">Ask</span>
+            <span class="key danger">Do not order</span>
+          </div>
+        </div>
+        <div class="dish-list" id="dish-list"></div>
+      </div>
+
+      <div class="panel" id="matrix-panel">
+        <div class="panel-head">
+          <h2>5 · The risk matrix</h2>
+          <span class="muted">every dish against every allergen you carry</span>
+        </div>
+        <div class="matrix-wrap"><table class="matrix" id="matrix"></table></div>
+      </div>
+    </div>
+
+    <aside class="col-side" id="call">
+      <div class="panel call-panel">
+        <div class="panel-head">
+          <h2>6 · Call the kitchen</h2>
+          <span class="pill" id="call-mode">demo</span>
+        </div>
+
+        <div class="call-controls">
+          <label class="field">
+            <span>Speak to the restaurant in</span>
+            <select id="call-language">
+              <option value="th-TH">ไทย · Thai</option>
+              <option value="ja-JP">日本語 · Japanese</option>
+              <option value="es-ES">Español · Spanish</option>
+              <option value="ko-KR">한국어 · Korean</option>
+              <option value="en-US">English</option>
+            </select>
+          </label>
+          <label class="checkline">
+            <input type="checkbox" id="bilingual" checked />
+            <span>Repeat each line in English (judge mode)</span>
+          </label>
+          <label class="field">
+            <span>Restaurant number (live calls only)</span>
+            <input id="call-to" type="tel" placeholder="+66 2 123 4567" autocomplete="tel" />
+          </label>
+          <button class="btn primary wide" id="start-call">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6.6 10.8c1.2 2.4 3.2 4.4 5.6 5.6l2-2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.5.6.6 0 1 .4 1 1V19c0 .6-.4 1-1 1C10.4 20 4 13.6 4 5.7 4 5.1 4.4 4.7 5 4.7h3.2c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.5.1.4 0 .8-.2 1l-2 1.6Z" fill="currentColor"/></svg>
+            Call and ask
+          </button>
+          <p class="protocol-note" id="call-note">No Twilio credentials here, so the call runs in this browser over the exact ConversationRelay JSON protocol. Add TWILIO_* and PUBLIC_URL to dial a real phone.</p>
+        </div>
+
+        <div class="call-stage" id="call-stage" hidden>
+          <div class="caller">
+            <div class="wave" id="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="caller-meta">
+              <strong id="caller-name">Raan Jay Fai style stall</strong>
+              <span id="caller-sub">speaking Thai · role-play the owner</span>
+            </div>
+            <span class="call-timer" id="call-timer">00:00</span>
+          </div>
+
+          <div class="transcript" id="transcript" aria-live="polite"></div>
+
+          <div class="answers">
+            <div class="answer" data-answer="fryer"><span>Fryer</span><b>—</b><em></em></div>
+            <div class="answer" data-answer="board"><span>Board</span><b>—</b><em></em></div>
+            <div class="answer" data-answer="sauce"><span>Sauce</span><b>—</b><em></em></div>
+          </div>
+
+          <div class="live">
+            <div class="live-head">
+              <span class="dot live"></span> Live interpretation
+              <span class="muted" id="live-state">waiting for the first answer</span>
+              <span class="gate-badge" id="gate-badge" hidden>confidence gate held</span>
+            </div>
+            <div class="live-feed" id="live-feed" aria-live="polite"></div>
+            <div class="interp">
+              <button class="btn" id="join-interpreter" type="button">Join as the guest · interpreter</button>
+              <div class="phrases" id="phrase-row"></div>
+              <form class="say" id="guest-form">
+                <input id="guest-input" placeholder="한국어로 물어보세요 — 예: 소스에 땅콩이 들어가나요?" autocomplete="off" />
+                <button class="btn primary" type="submit">Interpret</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="you">
+            <button class="mic" id="mic" title="Speak as the restaurant (uses your microphone)">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <span>Answer as the owner</span>
+            </button>
+            <form class="say" id="say-form">
+              <input id="say-input" placeholder="Or type what the owner says: 「油は別です」" autocomplete="off" />
+              <button class="btn" type="submit">Say</button>
+            </form>
+            <div class="dtmf" role="group" aria-label="DTMF">
+              <button data-dtmf="1">1 yes</button>
+              <button data-dtmf="2">2 no</button>
+              <button data-dtmf="3">3 can’t</button>
+              <button data-dtmf="0">0 repeat</button>
+            </div>
+          </div>
+
+          <div class="verdict-box" id="verdict-box" hidden></div>
+
+          <details class="wire">
+            <summary>ConversationRelay wire log <span class="muted">(what Twilio sees)</span></summary>
+            <pre id="wire-log"></pre>
+          </details>
+        </div>
+      </div>
+
+      <div class="panel card-panel">
+        <div class="panel-head">
+          <h2>7 · Chef card</h2>
+          <span class="pill" id="card-state">pre-call</span>
+        </div>
+        <div class="card-preview"><img id="chef-card" alt="Allergy card in the restaurant's language" /></div>
+        <div class="card-actions">
+          <a class="btn" id="card-png" download>PNG</a>
+          <a class="btn" id="card-pdf" download>PDF</a>
+          <a class="btn ghost" id="card-print" target="_blank" rel="noopener">Print / share</a>
+        </div>
+        <p class="note">Hand the phone across the counter: the allergens in the largest type, the three kitchen facts, the local emergency number — and, after the call, what the kitchen confirmed.</p>
+      </div>
+    </aside>
+  </section>
+
+  <section class="how" id="how">
+    <h2>How the call works</h2>
+    <div class="how-grid">
+      <article>
+        <span class="num">01</span>
+        <h3>Read the photo</h3>
+        <p>A vision model when a key exists; otherwise Tesseract with the Japanese, Korean and Thai traineddata shipped in the repo. Dish names are matched to a menu knowledge base, and lines nobody recognises stay marked “unverified” rather than assumed safe.</p>
+      </article>
+      <article>
+        <span class="num">02</span>
+        <h3>Weigh the three ways an allergen arrives</h3>
+        <p>Printed ingredients, unwritten recipe knowledge (shrimp paste in a tamarind base, egg in a house aioli), and shared equipment. Each carries a confidence; severity multiplies it. Nothing above zero stays green unless it is genuinely clear.</p>
+      </article>
+      <article>
+        <span class="num">03</span>
+        <h3>Ask the questions that change the answer</h3>
+        <p>Twilio ConversationRelay carries the call, Deepgram transcribes the owner, ElevenLabs speaks their language. Three questions map to the vectors that produced the colour — so a “separate fryer” clears exactly the fryer, and nothing else.</p>
+      </article>
+      <article>
+        <span class="num">04</span>
+        <h3>Leave with evidence</h3>
+        <p>The verdict is written onto the chef card with the answers that produced it, and the full ConversationRelay frame log stays inspectable. If the kitchen cannot guarantee it, the card says so — and the dish stays red.</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>SafeBite Voice · MIT · built for the Twilio Voice AI Hackathon</span>
+  <span class="muted" id="foot-config"></span>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
