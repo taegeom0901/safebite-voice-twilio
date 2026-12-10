@@ -5,7 +5,7 @@
 **Unlike menu-only scanner apps, SafeBite never treats "probably fine" as safe — its Safety Confidence Gate triggers a live chef-check follow-up before issuing a call-verified Allergy Chef Card.**
 
 **Live demo:** https://safebite-voice-twilio.onrender.com
-**Call:** _no Twilio number attached yet — the browser runs the same ConversationRelay session, and a real number is one env var away_
+**Call:** _Twilio number +1 737-250-8034 attached and configured. Live-call testing is waiting on Twilio credit (as of 2026-12-10); until it lands, the browser runs the same ConversationRelay session._
 
 Twilio ConversationRelay · Track 1 (The Voice AI Agent) · MIT
 
@@ -321,8 +321,9 @@ before a judging session.
 
 ## What is not true yet
 
-* No live Twilio call was placed while building this repository (no credentials in the build
-  environment). The TwiML, frames, signatures, REST calls and conference redirect are implemented
+* No live Twilio call had been placed as of 2026-12-10. The Twilio number (+1 737-250-8034) is
+  attached and the server reports live mode; the call test waits on Twilio credit. The TwiML, frames,
+  signatures, REST calls and conference redirect are implemented
   and tested against the documented behaviour, and the in-browser transport runs the same session
   code — but the first real call is still the first real call.
 * Local OCR reads 11/12, 13/13, 12/12 and 9/10 dishes on the four bundled menus; a dim, angled or

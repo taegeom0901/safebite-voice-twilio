@@ -60,9 +60,10 @@ unverified stays amber."
 
 **Screen:** press **Call and ask**; the stage opens with the waveform.
 
-**Voice-over:** "No Twilio credentials in this build, so the call runs over the actual
-ConversationRelay protocol in the browser — the frame log at the bottom is the real JSON.
-With credentials, this same button dials the restaurant."
+**Voice-over:** "This build is wired to the real Twilio number, +1 737-250-8034. The call test is
+waiting on call credit, so today the button runs the actual ConversationRelay protocol in the
+browser — the frame log at the bottom is the real JSON. With credit, this same button dials the
+restaurant."
 
 **Screen:** answer the three questions by typing (or mic): `no`, `yes`, `no`.
 Point at the **Live interpretation** feed as each answer lands.
