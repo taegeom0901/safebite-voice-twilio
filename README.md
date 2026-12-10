@@ -4,8 +4,8 @@
 
 **Unlike menu-only scanner apps, SafeBite never treats "probably fine" as safe — its Safety Confidence Gate triggers a live chef-check follow-up before issuing a call-verified Allergy Chef Card.**
 
-**Live demo:** _to be filled after the Render deploy — `https://<service>.onrender.com`_
-**Call:** _to be filled once the Twilio number is attached — `+1 …`_
+**Live demo:** https://safebite-voice-twilio.onrender.com
+**Call:** _no Twilio number attached yet — the browser runs the same ConversationRelay session, and a real number is one env var away_
 
 Twilio ConversationRelay · Track 1 (The Voice AI Agent) · MIT
 
@@ -299,8 +299,9 @@ menu, and the previous language worker is terminated before another script is lo
 Thai, Japanese, Spanish and Korean menus in a row stays inside the free instance instead of adding a
 worker per language.
 
-After the first successful deploy, put the service URL on the **Live demo** line at the top of this
-README and the Twilio number on the **Call** line.
+The live instance above runs exactly this blueprint (free plan, health check `/api/health`). It
+sleeps after 15 idle minutes, so the first visit of a session takes ~30 s to wake — open it once
+before a judging session.
 
 ---
 
